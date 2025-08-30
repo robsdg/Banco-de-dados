@@ -86,6 +86,9 @@ Base = declarative_base()
 #bash
 docker-compose down
 
+http://localhost:8000/docs
+
+
 #yaml
 ---
 
