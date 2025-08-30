@@ -1,0 +1,95 @@
+#pgsql
+fastapi-atletas/
+│── .gitignore
+│── requirements.txt
+│── README.md
+│── docker-compose.yml
+│── Dockerfile
+│── database.py
+│── models.py
+│── schemas.py
+│── main.py
+
+#gitignore
+__pycache__/
+*.pyc
+*.pyo
+*.db
+.env
+
+#txt
+fastapi
+uvicorn
+sqlalchemy
+psycopg2-binary
+fastapi-pagination
+
+#dockerfile
+FROM python:3.11-slim
+
+# Configuração do diretório de trabalho
+WORKDIR /app
+
+# Instalar dependências
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copiar código
+COPY . .
+
+# Rodar FastAPI
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+#yaml
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: fastapi_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  fastapi:
+    build: .
+    container_name: fastapi_app
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://postgres:1234@db:5432/fastapi_db
+
+volumes:
+  postgres_data:
+
+#python
+import os
+from sqlalchemy import create_engine
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:1234@localhost:5432/fastapi_db")
+
+engine = create_engine(DATABASE_URL)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+Base = declarative_base()
+
+#bash
+docker-compose down
+
+#yaml
+---
+
+👉 Agora você pode rodar tudo apenas com:
+
+```bash
+docker-compose up --build
